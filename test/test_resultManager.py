@@ -28,16 +28,17 @@ def testResultManager():
 def resultSampleSet():
 
     set = []
-    for season in range(random.randint(3, 6)):
-        for event in range(random.randint(3, 8)):
-            possibleQualiPositions = [i for i in range(20)]
-            possibleRacePositions = [i for i in range(20)]
-            possibleDrivers = [i for i in range(20)]
+    for season in range(1, random.randint(3, 5)):
+        for event in range(1, random.randint(3, 6)):
+            possibleQualiPositions = [i for i in range(8)]
+            possibleRacePositions = [j for j in range(8)]
+            possibleDrivers = [k for k in range(8)]
             random.shuffle(possibleQualiPositions)
             random.shuffle(possibleRacePositions)
             random.shuffle(possibleDrivers)
-            for team in range(10):
+            for team in range(4):
                 for _ in range(2):
+                    print("Creating result for season: {}, event: {}, driver: {}".format(season, event, possibleDrivers[-1]))
                     set.append(Result((
                         season,
                         event,
