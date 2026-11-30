@@ -1,15 +1,15 @@
-import logging
 import sqlite3
-import yaml
-import os
 from contextlib import closing
 
 from Classes.result import Result
 
 TABLENAME = "ResultData"
+DRIVERTABLE = "DriverData"
+TEAMTABLE = "TeamData"
+SEASONTABLE = "SeasonData"
 SEASONNO = "SeasonNo"
 ROUNDNO = "RoundNo"
-DRIVER = "Driver"
+DRIVER = "DriverID"
 TEAM = "Team"
 QUALIPOSITION = "QualiPosition"
 QUALILAP = "QualiLap"
@@ -17,6 +17,7 @@ RACEPOSITION = "RacePosition"
 RACEGAP = "RaceGap"
 RACESTOPS = "RaceStops"
 RACEFINISHSTATUS = "RaceFinishStatus"
+
 
 class ResultManager:
 
@@ -36,7 +37,8 @@ class ResultManager:
                 {RACEPOSITION} TINYINT,
                 {RACEGAP} REAL,
                 {RACESTOPS} TINYINT,
-                {RACEFINISHSTATUS} TINYINT
+                {RACEFINISHSTATUS} TINYINT,
+                PRIMARY KEY ({SEASONNO}, {ROUNDNO}, {DRIVER})
             )""")
 
     def insertResult(self, result: Result):
@@ -46,10 +48,13 @@ class ResultManager:
             params = result.toTuple()
             cursor.execute(query, params)
 
-    def getRoundResultForDriver(self, driverID: int, roundNo: int, seasonNo: int) -> Result:
+    def getRoundResultForDriver(self, seasonNo: int, roundNo: int, driverID: int) -> Result:
 
         with closing(self.databaseConnection.cursor()) as cursor:
-            query = f"SELECT * FROM {TABLENAME} WHERE {DRIVER} = ? AND {ROUNDNO} = ? AND {SEASONNO} = ?"
+            query = f"""SELECT * FROM {TABLENAME}
+                WHERE {DRIVER} = ?
+                AND {ROUNDNO} = ?
+                AND {SEASONNO} = ?"""
             params = (driverID, roundNo, seasonNo)
             cursor.execute(query, params)
             return Result(cursor.fetchone())
@@ -69,7 +74,7 @@ class ResultManager:
             params = (driverID, )
             cursor.execute(query, params)
             return [Result(result) for result in cursor.fetchall()]
-    
+
     def getRoundResultsForTeam(self, teamID: int, roundNo: int, seasonNo: int) -> list[Result]:
 
         with closing(self.databaseConnection.cursor()) as cursor:
