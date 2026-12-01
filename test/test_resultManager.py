@@ -28,22 +28,21 @@ def testResultManager():
 def resultSampleSet():
 
     set = []
-    for season in range(1, random.randint(3, 5)):
-        for event in range(1, random.randint(3, 6)):
-            possibleQualiPositions = [i for i in range(8)]
-            possibleRacePositions = [j for j in range(8)]
-            possibleDrivers = [k for k in range(8)]
+    for season in range(random.randint(3, 6)):
+        for event in range(random.randint(3, 8)):
+            possibleQualiPositions = [i for i in range(20)]
+            possibleRacePositions = [j for j in range(20)]
+            possibleDrivers = [k for k in range(20)]
             random.shuffle(possibleQualiPositions)
             random.shuffle(possibleRacePositions)
             random.shuffle(possibleDrivers)
-            for team in range(4):
+            for team in range(10):
                 for _ in range(2):
-                    print("Creating result for season: {}, event: {}, driver: {}".format(season, event, possibleDrivers[-1]))
                     set.append(Result((
                         season,
                         event,
-                        team,
                         possibleDrivers.pop(),
+                        team,
                         possibleQualiPositions.pop(),
                         69, possibleRacePositions.pop(),
                         42,
@@ -78,31 +77,70 @@ def testGetResults(testResultManager, resultSampleSet):
         assert resultSampleSet[i].toTuple() == fetchedResults[i].toTuple()
 
 
-def testUpdateResult(testResultManager, resultSampleSet):
+def testGetTeamResults(testResultManager, resultSampleSet):
 
     # ACT
     for result in resultSampleSet:
         testResultManager.insertResult(result)
-    targetResult: Result = testResultManager.getResult(3, 3)
-    targetResult.driver = 3
+    fetchedTeamResults = testResultManager.getAllResultsForTeam(1)
+    # ASSERT
+    assert len(fetchedTeamResults) != 0
+    for result in fetchedTeamResults:
+        assert result.team == 1
+
+
+def testGetTeamResultsForSeason(testResultManager, resultSampleSet):
+
+    # ACT
+    for result in resultSampleSet:
+        testResultManager.insertResult(result)
+    fetchedTeamResults = testResultManager.getSeasonResultsForTeam(1, 2)
+     # ASSERT
+    assert len(fetchedTeamResults) != 0
+    for result in fetchedTeamResults:
+        assert result.team == 1 and result.seasonNo == 2
+
+
+
+def testGetTeamResultsForEvent(testResultManager, resultSampleSet):
+
+    # ACT
+    for result in resultSampleSet:
+        testResultManager.insertResult(result)
+    fetchedTeamResults = testResultManager.getRoundResultsForTeam(1, 2, 1)
+    assert len(fetchedTeamResults) != 0
+     # ASSERT
+    for result in fetchedTeamResults:
+        assert result.team == 1 and result.roundNo == 2 and result.seasonNo == 1
+
+
+def testUpdateResult(testResultManager, resultSampleSet):
+
+    # ACT
+    randomResult = random.choice(resultSampleSet)
+    unchangedResult = random.choice(resultSampleSet)
+    for result in resultSampleSet:
+        testResultManager.insertResult(result)
+    targetResult: Result = testResultManager.getRoundResultForDriver(randomResult.seasonNo, randomResult.roundNo, randomResult.driver)
     targetResult.team = 6
     targetResult.racePosition = 4
     targetResult.qualiPosition = 5
     testResultManager.updateResult(targetResult)
-    fetchedResult = testResultManager.getResult(3, 3)
-    unchangedResult = testResultManager.getResult(2, 2)
+    fetchedResult = testResultManager.getRoundResultForDriver(randomResult.seasonNo, randomResult.roundNo, randomResult.driver)
+    unchangedFetchedResult = testResultManager.getRoundResultForDriver(unchangedResult.seasonNo, unchangedResult.roundNo, unchangedResult.driver)
     # ASSERT
     assert targetResult.toTuple() == fetchedResult.toTuple()
-    assert unchangedResult.toTuple() == resultSampleSet[3].toTuple()
+    assert unchangedFetchedResult.toTuple() == unchangedResult.toTuple()
 
 
 def testDeleteResult(testResultManager, resultSampleSet):
 
     # ACT
+    deletedResult: Result = random.choice(resultSampleSet)
     for result in resultSampleSet:
         testResultManager.insertResult(result)
-    testResultManager.deleteResult(1)
-    fetchedResult = testResultManager.getResult(1)
+    testResultManager.deleteResult(deletedResult.seasonNo, deletedResult.roundNo, deletedResult.driver)
+    fetchedResult = testResultManager.getRoundResultForDriver(deletedResult.seasonNo, deletedResult.roundNo, deletedResult.driver)
     fetchedResults = testResultManager.getResults()
     # ASSERT
     assert fetchedResult is None
