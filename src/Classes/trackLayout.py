@@ -23,5 +23,7 @@ class TrackLayout:
         )
 
     @classmethod
-    def new(cls, id, track, name, description, year, length, corners):
-        return cls((id, track, name, description, year, length, corners))
+    def new(cls, dbinput: tuple):
+        if dbinput is None:
+            return None
+        return cls(dbinput)

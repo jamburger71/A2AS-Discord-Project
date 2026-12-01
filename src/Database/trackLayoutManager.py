@@ -29,8 +29,8 @@ class TrackLayoutManager:
                 {TRACK} SMALLTEXT,
                 {NAME} SMALLTEXT,
                 {DESCRIPTION} SMALLTEXT,
-                {YEAR} TINYTEXT,
-                {LENGTH} REAL,
+                {YEAR} SMALLINT,
+                {LENGTH} SMALLINT,
                 {CORNERS} SMALLINT)
             """)
             
@@ -48,7 +48,14 @@ class TrackLayoutManager:
             query = f"SELECT * FROM {TABLENAME} WHERE {ID} = ?"
             params = (layoutID, )
             cursor.execute(query, params)
-            return TrackLayout(cursor.fetchone())
+            return TrackLayout.new(cursor.fetchone())
+    
+    def getTrackLayouts(self) -> list:
+
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"SELECT * FROM {TABLENAME}"
+            cursor.execute(query)
+            return [TrackLayout(output) for output in cursor.fetchall()]
 
     def getTrackLayoutsForTrack(self, trackID: str):
 
@@ -64,8 +71,10 @@ class TrackLayoutManager:
             query = f"""
                 UPDATE {TABLENAME}
                 SET ({ID}, {TRACK}, {NAME}, {DESCRIPTION}, {YEAR}, {LENGTH}, {CORNERS})
-                = (?, ?, ?, ?, ?, ?, ?)"""
+                = (?, ?, ?, ?, ?, ?, ?)
+                WHERE {ID} = ?"""
             params = layout.toTuple() + (layout.id, )
+            cursor.execute(query, params)
             self.databaseConnection.commit()
 
     def deleteTrackLayout(self, layoutID: str):
