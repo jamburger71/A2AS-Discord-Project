@@ -39,13 +39,13 @@ class SeasonManager:
             cursor.execute(query, params)
             self.databaseConnection.commit()
     
-    def getSeason(self, seasonNo: int) -> Season:
+    def getSeason(self, seasonNo: int) -> Season | None:
 
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"SELECT * FROM {TABLENAME} WHERE {SEASONNO} = ?"
             params = (seasonNo, )
             cursor.execute(query, params)
-            return Season(cursor.fetchone())
+            return Season.new(cursor.fetchone())
 
     def getSeasons(self) -> list[Season]:
 
@@ -66,10 +66,10 @@ class SeasonManager:
             cursor.execute(query, params)
             self.databaseConnection.commit()
 
-        def deleteSeason(self, seasonNo: int):
+    def deleteSeason(self, seasonNo: int):
 
-            with closing(self.databaseConnection.cursor()) as cursor:
-                query = f"DELETE FROM {TABLENAME} WHERE {SEASONNO} = ?"
-                params = (seasonNo, )
-                cursor.execute(query, params)
-                self.databaseConnection.commit()
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"DELETE FROM {TABLENAME} WHERE {SEASONNO} = ?"
+            params = (seasonNo, )
+            cursor.execute(query, params)
+            self.databaseConnection.commit()

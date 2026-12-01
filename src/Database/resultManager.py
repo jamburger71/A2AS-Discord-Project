@@ -1,15 +1,15 @@
-import logging
 import sqlite3
-import yaml
-import os
 from contextlib import closing
 
 from Classes.result import Result
 
 TABLENAME = "ResultData"
+DRIVERTABLE = "DriverData"
+TEAMTABLE = "TeamData"
+SEASONTABLE = "SeasonData"
 SEASONNO = "SeasonNo"
 ROUNDNO = "RoundNo"
-DRIVER = "Driver"
+DRIVER = "DriverID"
 TEAM = "Team"
 QUALIPOSITION = "QualiPosition"
 QUALILAP = "QualiLap"
@@ -17,6 +17,7 @@ RACEPOSITION = "RacePosition"
 RACEGAP = "RaceGap"
 RACESTOPS = "RaceStops"
 RACEFINISHSTATUS = "RaceFinishStatus"
+
 
 class ResultManager:
 
@@ -36,7 +37,8 @@ class ResultManager:
                 {RACEPOSITION} TINYINT,
                 {RACEGAP} REAL,
                 {RACESTOPS} TINYINT,
-                {RACEFINISHSTATUS} TINYINT
+                {RACEFINISHSTATUS} TINYINT,
+                PRIMARY KEY ({SEASONNO}, {ROUNDNO}, {DRIVER})
             )""")
 
     def insertResult(self, result: Result):
@@ -45,14 +47,18 @@ class ResultManager:
             query = f"INSERT INTO {TABLENAME} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             params = result.toTuple()
             cursor.execute(query, params)
+            self.databaseConnection.commit()
 
-    def getRoundResultForDriver(self, driverID: int, roundNo: int, seasonNo: int) -> Result:
+    def getRoundResultForDriver(self, seasonNo: int, roundNo: int, driverID: int) -> Result | None:
 
         with closing(self.databaseConnection.cursor()) as cursor:
-            query = f"SELECT * FROM {TABLENAME} WHERE {DRIVER} = ? AND {ROUNDNO} = ? AND {SEASONNO} = ?"
+            query = f"""SELECT * FROM {TABLENAME}
+                WHERE {DRIVER} = ?
+                AND {ROUNDNO} = ?
+                AND {SEASONNO} = ?"""
             params = (driverID, roundNo, seasonNo)
             cursor.execute(query, params)
-            return Result(cursor.fetchone())
+            return Result.new(cursor.fetchone())
 
     def getSeasonResultsForDriver(self, driverID: int, seasonNo: int) -> list[Result]:
 
@@ -60,7 +66,7 @@ class ResultManager:
             query = f"SELECT * FROM {TABLENAME} WHERE {DRIVER} = ? AND {SEASONNO} = ?"
             params = (driverID, seasonNo)
             cursor.execute(query, params)
-        return [Result(result) for result in cursor.fetchall()]
+            return [Result(result) for result in cursor.fetchall()]
 
     def getAllResultsForDriver(self, driverID: int) -> list[Result]:
 
@@ -69,11 +75,15 @@ class ResultManager:
             params = (driverID, )
             cursor.execute(query, params)
             return [Result(result) for result in cursor.fetchall()]
-    
+
     def getRoundResultsForTeam(self, teamID: int, roundNo: int, seasonNo: int) -> list[Result]:
 
         with closing(self.databaseConnection.cursor()) as cursor:
-            query = f"SELECT * FROM {TABLENAME} WHERE {TEAM} = ? AND {ROUNDNO} = ? AND {SEASONNO} = ?"
+            query = f"""
+                SELECT * FROM {TABLENAME}
+                WHERE {TEAM} = ?
+                AND {ROUNDNO} = ?
+                AND {SEASONNO} = ?"""
             params = (teamID, roundNo, seasonNo)
             cursor.execute(query, params)
             return [Result(result) for result in cursor.fetchall()]
@@ -81,7 +91,10 @@ class ResultManager:
     def getSeasonResultsForTeam(self, teamID: int, seasonNo: int) -> list[Result]:
 
         with closing(self.databaseConnection.cursor()) as cursor:
-            query = f"SELECT * FROM {TABLENAME} WHERE {TEAM} = ? AND {SEASONNO} = ?"
+            query = f"""
+                SELECT * FROM {TABLENAME}
+                WHERE {TEAM} = ?
+                AND {SEASONNO} = ?"""
             params = (teamID, seasonNo)
             cursor.execute(query, params)
             return [Result(result) for result in cursor.fetchall()]
@@ -116,7 +129,7 @@ class ResultManager:
             cursor.execute(f"SELECT * FROM {TABLENAME}")
             return [Result(result) for result in cursor.fetchall()]
 
-    def updateResult(self, driverID, seasonNo, roundNo):
+    def updateResult(self, result: Result):
 
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"""UPDATE {TABLENAME}
@@ -124,11 +137,11 @@ class ResultManager:
                 = (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 WHERE {DRIVER} = ? AND {SEASONNO} = ? AND {ROUNDNO} = ?
             """
-            params = (driverID, seasonNo, roundNo)
+            params = result.toTuple() + (result.driver, result.seasonNo, result.roundNo)
             cursor.execute(query, params)
             self.databaseConnection.commit()
 
-    def deleteResult(self, driverID, seasonNo, roundNo):
+    def deleteResult(self, seasonNo, roundNo, driverID):
 
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"DELETE FROM {TABLENAME} WHERE {DRIVER} = ? AND {SEASONNO} = ? AND {ROUNDNO} = ?"
