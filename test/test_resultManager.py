@@ -64,6 +64,29 @@ def testInsertAndGetResult(testResultManager, resultSampleSet):
     # ASSERT
     assert insertedResult.toTuple() == fetchedResult.toTuple()
 
+def testGetSeasonResultsForDriver(testResultManager, resultSampleSet):
+
+    # ACT
+    for result in resultSampleSet:
+        testResultManager.insertResult(result)
+    randomResult = random.choice(resultSampleSet)
+    fetchedResults = testResultManager.getSeasonResultsForDriver(randomResult.driver, randomResult.seasonNo)
+    # ASSERT
+    assert len(fetchedResults) != 0
+    for result in fetchedResults:
+        assert result.driver == randomResult.driver and result.seasonNo == randomResult.seasonNo 
+
+def testGetAllResultsForDriver(testResultManager, resultSampleSet):
+
+    # ACT
+    for result in resultSampleSet:
+        testResultManager.insertResult(result)
+    randomResult = random.choice(resultSampleSet)
+    fetchedResults = testResultManager.getAllResultsForDriver(randomResult.driver)
+    # ASSERT
+    assert len(fetchedResults) != 0
+    for result in fetchedResults:
+        assert result.driver == randomResult.driver
 
 def testGetResults(testResultManager, resultSampleSet):
 
@@ -77,7 +100,7 @@ def testGetResults(testResultManager, resultSampleSet):
         assert resultSampleSet[i].toTuple() == fetchedResults[i].toTuple()
 
 
-def testGetTeamResults(testResultManager, resultSampleSet):
+def testGetResultsForTeam(testResultManager, resultSampleSet):
 
     # ACT
     for result in resultSampleSet:
@@ -89,7 +112,7 @@ def testGetTeamResults(testResultManager, resultSampleSet):
         assert result.team == 1
 
 
-def testGetTeamResultsForSeason(testResultManager, resultSampleSet):
+def testGetSeasonResultsForTeam(testResultManager, resultSampleSet):
 
     # ACT
     for result in resultSampleSet:
@@ -102,7 +125,7 @@ def testGetTeamResultsForSeason(testResultManager, resultSampleSet):
 
 
 
-def testGetTeamResultsForEvent(testResultManager, resultSampleSet):
+def testGetRoundResultsForTeam(testResultManager, resultSampleSet):
 
     # ACT
     for result in resultSampleSet:
@@ -113,6 +136,29 @@ def testGetTeamResultsForEvent(testResultManager, resultSampleSet):
     for result in fetchedTeamResults:
         assert result.team == 1 and result.roundNo == 2 and result.seasonNo == 1
 
+def testGetRoundResults(testResultManager, resultSampleSet):
+
+    # ACT
+    for result in resultSampleSet:
+        testResultManager.insertResult(result)
+    randomResult = random.choice(resultSampleSet)
+    fetchedResults = testResultManager.getRoundResults(randomResult.seasonNo, randomResult.roundNo)
+    # ASSERT
+    assert len(fetchedResults) != 0
+    for result in fetchedResults:
+        assert result.roundNo == randomResult.roundNo and result.seasonNo == randomResult.seasonNo
+
+def testGetSeasonResults(testResultManager, resultSampleSet):
+
+    # ACT
+    for result in resultSampleSet:
+        testResultManager.insertResult(result)
+    randomResult = random.choice(resultSampleSet)
+    fetchedResults = testResultManager.getSeasonResults(randomResult.seasonNo)
+    # ASSERT
+    assert len(fetchedResults) != 0
+    for result in fetchedResults:
+        assert result.seasonNo == randomResult.seasonNo
 
 def testUpdateResult(testResultManager, resultSampleSet):
 
