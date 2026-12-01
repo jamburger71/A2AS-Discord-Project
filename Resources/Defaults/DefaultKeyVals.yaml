@@ -1,9 +1,9 @@
 CurrentSeason: 1
 CurrentRound: 1
 NextTeamID: 0
+StartingCash: 6000000
 NextDriverID: 0
 NextPrimarySponsorID: 0
 NextSecondarySponsorID: 0
 MinDriverAge: 18
 MaxDriverAge: 45
-StartingCash = 6000000

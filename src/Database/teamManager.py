@@ -11,6 +11,7 @@ TABLENAME = "TeamData"
 ID = "ID"
 NAME = "Name"
 DESCRIPTION = "Description"
+NATIONALITY = "Nationality"
 OWNERID = "OwnerID"
 ENGINE = "Engine"
 CAR = "Car"
@@ -37,6 +38,7 @@ class TeamManager:
                 {ID} INT PRIMARY KEY,
                 {NAME} SMALLTEXT,
                 {DESCRIPTION} TEXT,
+                {NATIONALITY} SMALLTEXT,
                 {OWNERID} TEXT,
                 {ENGINE} SMALLTEXT,
                 {CAR} SMALLTEXT,
@@ -52,7 +54,7 @@ class TeamManager:
                 {ISACTIVE} TINYINT
             )""")
 
-    def getTeamByOwner(self, ownerID: int) -> Team:
+    def getTeamByOwner(self, ownerID: int) -> Team | None:
 
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"SELECT * FROM {TABLENAME} WHERE {OWNERID} = ?"
@@ -60,7 +62,7 @@ class TeamManager:
             cursor.execute(query, params)
             return Team.new(cursor.fetchone())
 
-    def getTeamByID(self, teamID: int) -> Team:
+    def getTeamByID(self, teamID: int) -> Team | None:
 
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"SELECT * FROM {TABLENAME} WHERE {ID} = ?"
@@ -80,7 +82,7 @@ class TeamManager:
         
         with closing(self.databaseConnection.cursor()) as cursor:
             cursor.execute(f"SELECT * FROM {TABLENAME}")
-            return [Team.new(team) for team in cursor.fetchall()]
+            return [Team(team) for team in cursor.fetchall()]
     
     def updateTeam(self, team: Team) -> None:
     

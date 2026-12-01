@@ -33,8 +33,11 @@ class RegisterTeamModal(discord.ui.Modal, title="Register Team"):
 
     async def on_submit(self, interaction: discord.Interaction):
         
-        teamID: int = self.bot.keyValManager.getAndIterateKeyVal("NextTeamID")
-        startingCash: int = self.bot.keyValManager.getKeyVal("StartingCash")
+        teamID: int | None = self.bot.keyValManager.getAndIterateKeyVal("NextTeamID")
+        startingCash: int | None = self.bot.keyValManager.getKeyVal("StartingCash")
+        if teamID is None or startingCash is None:
+            await interaction.response.send_message("Error: Could not retrieve team ID or starting cash from database.")
+            return
         team: Team = Team.register(teamID, self.name.value, self.description.value, self.nationality.value, interaction.user.id, startingCash)
         self.bot.teamManager.insertTeam(team)
         await interaction.response.send_message("""Team Registered! Manage your team with /myteam.

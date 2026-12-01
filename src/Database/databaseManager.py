@@ -12,6 +12,8 @@ class DatabaseManager:
         self.databaseName = databaseName + ".db"
 
         self.databaseConnection.execute("PRAGMA journal_mode=WAL;")
+        
+        self.dropAllTables()
 
     def checkTableExists(self, tableName: str) -> bool:
         with closing(self.databaseConnection.cursor()) as cursor:
