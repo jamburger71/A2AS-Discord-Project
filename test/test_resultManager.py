@@ -142,7 +142,7 @@ def testGetRoundResults(testResultManager, resultSampleSet):
     for result in resultSampleSet:
         testResultManager.insertResult(result)
     randomResult = random.choice(resultSampleSet)
-    fetchedResults = testResultManager.getRoundResults(randomResult.seasonNo, randomResult.roundNo)
+    fetchedResults = testResultManager.getResultsForEvent(randomResult.seasonNo, randomResult.roundNo)
     # ASSERT
     assert len(fetchedResults) != 0
     for result in fetchedResults:
@@ -154,7 +154,7 @@ def testGetSeasonResults(testResultManager, resultSampleSet):
     for result in resultSampleSet:
         testResultManager.insertResult(result)
     randomResult = random.choice(resultSampleSet)
-    fetchedResults = testResultManager.getSeasonResults(randomResult.seasonNo)
+    fetchedResults = testResultManager.getResultsForSeason(randomResult.seasonNo)
     # ASSERT
     assert len(fetchedResults) != 0
     for result in fetchedResults:

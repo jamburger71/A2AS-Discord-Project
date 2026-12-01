@@ -66,7 +66,7 @@ class ResultManager:
             query = f"SELECT * FROM {TABLENAME} WHERE {DRIVER} = ? AND {SEASONNO} = ?"
             params = (driverID, seasonNo)
             cursor.execute(query, params)
-        return [Result(result) for result in cursor.fetchall()]
+            return [Result(result) for result in cursor.fetchall()]
 
     def getAllResultsForDriver(self, driverID: int) -> list[Result]:
 
