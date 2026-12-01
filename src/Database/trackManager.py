@@ -47,10 +47,10 @@ class TrackManager:
     def getTrack(self, trackID: str) -> Track:
         
         with closing(self.databaseConnection.cursor()) as cursor:
-            query = f"SELECT 1 FROM {TABLENAME} WHERE {ID} = {trackID}"
+            query = f"SELECT * FROM {TABLENAME} WHERE {ID} = ?"
             params = (trackID, )
             cursor.execute(query, params)
-            return Track(cursor.fetchone())
+            return Track.new(cursor.fetchone())
 
     def getTracks(self) -> list[Track]:
 

@@ -28,10 +28,10 @@ def trackSampleSet():
     
     set = []
     
-    set.append(Track(("track1", "Test Track 1", "Test Track 1 Description", 2000, 2400, 14)))
-    set.append(Track(("track2", "Test Track 2", "Test Track 2 Description", 2015, 3000, 18)))
-    set.append(Track(("track3", "Test Track 3", "Test Track 3 Description", 2021, 3769, 25)))
-    set.append(Track(("track4", "Test Track 4", "Test Track 4 Description", 1995, 2400, 15)))
+    set.append(Track(("track1", "Test Track 1", "Track1", "Test Track 1 Description", "Great Britain", "London", "Test City 1", "2020-01-01")))
+    set.append(Track(("track2", "Test Track 2", "Track2", "Test Track 2 Description", "United States", "New York", "Test City 2", "2020-01-02")))
+    set.append(Track(("track3", "Test Track 3", "Track3", "Test Track 3 Description", "Canada", "Toronto", "Test City 3", "2020-01-03")))
+    set.append(Track(("track4", "Test Track 4", "Track4", "Test Track 4 Description", "Australia", "Sydney", "Test City 4", "2020-01-04")))
     
     return set
 
