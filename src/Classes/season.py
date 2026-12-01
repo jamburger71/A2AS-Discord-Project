@@ -9,6 +9,12 @@ class Season:
         self.year = dboutput[3]
         self.pointsModel = dboutput[4]
         self.pointForPole = bool(dboutput[5])
+    
+    @classmethod
+    def new(cls, dbinput):
+        if dbinput is None:
+            return None
+        return cls(dbinput)
 
     def toTuple(self):
 
