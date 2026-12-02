@@ -62,3 +62,32 @@ def testGetTeams(testTeamManager, teamSampleSet):
     assert len(teamSampleSet) == len(fetchedTeams)
     for i in range(len(teamSampleSet)):
         assert teamSampleSet[i].toTuple() == fetchedTeams[i].toTuple()
+
+
+def testUpdateTeam(testTeamManager, teamSampleSet):
+
+    # ACT
+    for team in teamSampleSet:
+        testTeamManager.insertTeam(team)
+    randomTeam = random.choice(teamSampleSet)
+    randomTeam.name = "Updated Name"
+    randomTeam.desc = "Updated Desc"
+    randomTeam.nationality = "Updated Nationality"
+    randomTeam.engine = "Updated Engine"
+    randomTeam.car = "Updated Car"
+    testTeamManager.updateTeam(randomTeam)
+    fetchedTeam = testTeamManager.getTeamByID(randomTeam.ID)
+    # ASSERT
+    assert fetchedTeam.toTuple() == randomTeam.toTuple()
+
+
+def testDeleteTeam(testTeamManager, teamSampleSet):
+
+    # ACT
+    for team in teamSampleSet:
+        testTeamManager.insertTeam(team)
+    randomTeam = random.choice(teamSampleSet)
+    testTeamManager.deleteTeam(randomTeam.ID)
+    fetchedTeam = testTeamManager.getTeamByID(randomTeam.ID)
+    # ASSERT
+    assert fetchedTeam is None

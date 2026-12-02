@@ -93,6 +93,7 @@ class TeamManager:
                 {ID},
                 {NAME},
                 {DESCRIPTION},
+                {NATIONALITY},
                 {OWNERID},
                 {ENGINE},
                 {CAR},
@@ -106,7 +107,7 @@ class TeamManager:
                 {SECONDARYSPONSOR2},
                 {SECONDARYSPONSOR3},
                 {ISACTIVE}
-                ) = (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) = (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 WHERE {ID} = ?
             """
             params = team.toTuple() + (team.ID, )
