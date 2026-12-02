@@ -8,7 +8,7 @@ class Team:
         self.name: str = databaseData[1]
         self.desc: str = databaseData[2]
         self.nationality: str = databaseData[3]
-        self.ownerID: str = databaseData[4]
+        self.ownerID: int = databaseData[4]
         self.engine: str | None = databaseData[5]
         self.car: str | None = databaseData[6]
         self.driverOne: int | None = databaseData[7]

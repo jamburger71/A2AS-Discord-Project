@@ -39,7 +39,7 @@ class TeamManager:
                 {NAME} SMALLTEXT,
                 {DESCRIPTION} TEXT,
                 {NATIONALITY} SMALLTEXT,
-                {OWNERID} TEXT,
+                {OWNERID} INT,
                 {ENGINE} SMALLTEXT,
                 {CAR} SMALLTEXT,
                 {DRIVERONE} SMALLINT,
@@ -106,7 +106,7 @@ class TeamManager:
                 {SECONDARYSPONSOR2},
                 {SECONDARYSPONSOR3},
                 {ISACTIVE}
-                ) = (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) = (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 WHERE {ID} = ?
             """
             params = team.toTuple() + (team.ID, )
@@ -116,7 +116,7 @@ class TeamManager:
     def insertTeam(self, team: Team):
 
         with closing(self.databaseConnection.cursor()) as cursor:
-            query = f"INSERT INTO {TABLENAME} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            query = f"INSERT INTO {TABLENAME} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             params = team.toTuple()
             cursor.execute(query, params)
             self.databaseConnection.commit()
