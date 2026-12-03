@@ -34,7 +34,7 @@ class SecondarySponsorManager:
             params = sponsor.toTuple()
             cursor.execute(query, params)
 
-    def getSponsor(self, sponsorID: int):
+    def getSponsor(self, sponsorID: int | None) -> Sponsor | None:
 
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"SELECT * FROM {TABLENAME} WHERE {ID} = ?"
@@ -46,7 +46,7 @@ class SecondarySponsorManager:
 
         with closing(self.databaseConnection.cursor()) as cursor:
             cursor.execute(f"SELECT * FROM {TABLENAME}")
-            return [Sponsor.new(sponsor) for sponsor in cursor.fetchall()]
+            return [Sponsor(sponsor) for sponsor in cursor.fetchall()]
 
     def updateSponsor(self, sponsor: Sponsor):
 

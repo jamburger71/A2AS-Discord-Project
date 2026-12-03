@@ -5,7 +5,6 @@ from discord.ext import commands
 import logging
 
 from areyousure import AreYouSure
-import enums
 import helpers
 from Classes.myBot import MyBot
 from Classes.team import Team
@@ -17,9 +16,10 @@ from Classes.primarySponsor import PrimarySponsor
 from Classes.result import Result
 from Classes.season import Season
 
+
 class MyTeam(commands.Cog):
 
-    def __init__(self, bot: MyBot):  
+    def __init__(self, bot: MyBot):
         self.bot = bot
 
     async def cog_load(self):
@@ -37,13 +37,13 @@ class MyTeam(commands.Cog):
             )
             await interaction.response.send_message(embed = noTeamEmbed)
             return
-            
+
         def filterWins(result: Result):
             return result.racePosition == 1
-            
+
         def filterPodiums(result: Result):
             return result.racePosition >= 3
-            
+
         teamResults = self.bot.resultManager.getAllResultsForTeam(team.ID)
         myTeamEmbed = discord.Embed(
             title = team.name,
@@ -51,18 +51,19 @@ class MyTeam(commands.Cog):
         )
 
         carText = "No Car"
-        if team.car != None:
+        if team.car is not None:
             car: Car = self.bot.carManager.getCar(team.car)
             carText = f"{car.manufacturer} {car.name}"
-            
+
         engineText = "No Engine"
-        if team.engine != None:
+        if team.engine is not None:
             engine: Engine = self.bot.engineManager.getEngine(team.engine)
             engineText = f"{engine.manufacturer} {engine.model}"
-            
+
         myTeamEmbed.add_field(
-            name = "Car", 
-            value = f"Chassis: {carText}\nEngine: {engineText}\nUpgrades: Drag({team.dragUpgrades}), Weight({team.weightUpgrades})"
+            name = "## Car", 
+            value = f"**Chassis:** {carText}\n**Engine:** {engineText}\n**Upgrades:**\n    Drag: {team.dragUpgrades}\n    Weight: {team.weightUpgrades}",
+            inline = False
         )
 
         teamDriver1Text = "No Driver Signed"
@@ -76,33 +77,35 @@ class MyTeam(commands.Cog):
             teamDriver2Text = f"{teamDriverTwo.firstName} {teamDriverTwo.lastName} (Points: N/A)"
 
         myTeamEmbed.add_field(
-            name = "Drivers",
-            value = f"Driver 1: {teamDriver1Text}\nDriver 2: {teamDriver2Text}"
+            name = "## Drivers",
+            value = f"**Driver 1:** {teamDriver1Text}\n**Driver 2:** {teamDriver2Text}",
+            inline = False
         )
 
         primarySponsorText = "No Primary Sponsor"
-        if team.primarySponsor != "":
-            primarySponsor: PrimarySponsor = self.bot.primarySponsorManager.getSponsor(team.primarySponsor)
+        primarySponsor = self.bot.primarySponsorManager.getSponsor(team.primarySponsor)
+        if primarySponsor is not None:
             primarySponsorText = f"{primarySponsor.name}\n    Race Payout: £{primarySponsor.racePay}\n    Bonus Requirement: {primarySponsor.target}\n    Bonus Payout: £{primarySponsor.targetReward}"
 
         secondary1text = "No Secondary Sponsor 1"
-        if team.secondarySponsor1 != "":
-            secondarySponsor1: Sponsor = self.bot.secondarySponsorManager.getSponsor(team.secondarySponsor1)
+        secondarySponsor1 = self.bot.secondarySponsorManager.getSponsor(team.secondarySponsor1)
+        if secondarySponsor1 is not None:
             secondary1text = f"{secondarySponsor1.name}\n    Race Payout: £{secondarySponsor1.racePay}"
 
         secondary2text = "No Secondary Sponsor 2"
-        if team.secondarySponsor2 != "":
-            secondarySponsor2: Sponsor = self.bot.secondarySponsorManager.getSponsor(team.secondarySponsor2)
+        secondarySponsor2 = self.bot.secondarySponsorManager.getSponsor(team.secondarySponsor2)
+        if secondarySponsor2 is not None:
             secondary2text = f"{secondarySponsor2.name}\n    Race Payout: £{secondarySponsor2.racePay}"
 
         secondary3text = "No Secondary Sponsor 3"
-        if team.secondarySponsor3 != "":
-            secondarySponsor3: Sponsor = self.bot.secondarySponsorManager.getSponsor(team.secondarySponsor3)
+        secondarySponsor3 = self.bot.secondarySponsorManager.getSponsor(team.secondarySponsor3)
+        if secondarySponsor3 is not None:
             secondary3text = f"{secondarySponsor3.name}\n    Race Payout: £{secondarySponsor3.racePay}"
-            
+
         myTeamEmbed.add_field(
-            name = "Finances",
-            value = f"Current Funds: {team.currentFunds}\nPrimary Sponsor: {primarySponsorText}\nSecondary Sponsor 1: {secondary1text}/n Secondary Sponsor 2: {secondary2text}\nSecondary Sponsor 3: {secondary3text}"
+            name = "## Finances",
+            value = f"**Current Funds:** {team.currentFunds}\n**Primary Sponsor:** {primarySponsorText}\n**Secondary Sponsor 1:** {secondary1text}\n **Secondary Sponsor 2:** {secondary2text}\n**Secondary Sponsor 3:** {secondary3text}",
+            inline = False
         )
 
         myTeamView = discord.ui.View(timeout=300)
@@ -110,12 +113,12 @@ class MyTeam(commands.Cog):
         myTeamView.add_item(manageDriversButton(self.bot, team))
         myTeamView.add_item(manageCarButton(self.bot, team))
         myTeamView.add_item(manageSponsorsButton(self.bot, team))
-        
+
         await interaction.response.send_message(embed = myTeamEmbed, view = myTeamView)
-        
+
         logging.info(f"Team found for user {interaction.user.id}: {team.name} (ID: {team.ID})")
-        
-    
+
+
 class manageDriversButton(discord.ui.Button):
 
     def __init__(self, bot, team: Team):
@@ -216,9 +219,9 @@ class hireDriverButton(discord.ui.Button):
         allTeams = self.bot.teamManager.getTeams()
         takenDrivers = []
         for team in allTeams:
-            if team.driverOne is not -1:
+            if team.driverOne is not None:
                 takenDrivers.append(team.driverOne)
-            if team.driverTwo is not -1:
+            if team.driverTwo is not None:
                 takenDrivers.append(team.driverTwo)
         self.availableDrivers = [driver for driver in allDrivers if driver.ID not in takenDrivers]
         self.pages = (len(self.availableDrivers) // 10) + 1
