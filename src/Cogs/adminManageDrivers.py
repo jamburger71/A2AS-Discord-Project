@@ -36,6 +36,7 @@ async def mainMenu(bot, interaction: discord.Interaction):
     DriverManageView.add_item(addRandomDriversButton(bot))
     DriverManageView.add_item(editDriverButton(bot))
     DriverManageView.add_item(ageAllDriversButton(bot))
+    DriverManageView.add_item(deleteAllDriversButton(bot))
 
     await interaction.response.send_message(embed=DriverManageEmbed, view=DriverManageView)
 
@@ -146,10 +147,10 @@ class addRandomDriversModal(discord.ui.Modal, title="Driver Randomizer"):
             newDriver = Driver.randomDriver(driverID=driverID)
             newDrivers.append(newDriver)
             self.bot.driverManager.insertDriver(newDriver)
-        description = "```ID   NAME                   QPA RPA WPA TYR AGG DEF COST"
+        description = "```ID   NAME                 QPA RPA WPA TYR AGG DEF COST"
         for driver in newDrivers:
             description += f"\n{helpers.scaleText(driver.ID, 4)} "
-            description += helpers.scaleText(driver.firstName + " " + driver.lastName, 22) + " "
+            description += helpers.scaleText(driver.firstName + " " + driver.lastName, 20) + " "
             description += helpers.scaleText(driver.qualiPace, 4) + helpers.scaleText(driver.racePace, 4)
             description += helpers.scaleText(driver.wetPace, 4) + helpers.scaleText(driver.tyreManagement, 4)
             description += helpers.scaleText(driver.aggressiveness, 4) + helpers.scaleText(driver.defending, 4)
@@ -485,6 +486,68 @@ class editDriverContractModal(discord.ui.Modal):
         await interaction.response.send_message(embed=editedDriverEmbed, view=editedDriverView)
 
 
+class retireDriverButton(discord.ui.Button):
+
+    def __init__(self, bot: MyBot, driver: Driver):
+
+        self.bot = bot
+        self.driver = driver
+        super().__init__(label="Retire/Unretire Driver")
+
+    async def callback(self, interaction: discord.Interaction):
+
+        self.driver.isActive = not self.driver.isActive
+        self.bot.driverManager.updateDriver(self.driver)
+        if self.driver.isActive:
+            retiredDriverEmbed = discord.Embed(
+                title=f"Unretired {self.driver.ID}| {self.driver.firstName} {self.driver.lastName}",
+                description="The driver has been unretired and is now active."
+            )
+        else:
+            retiredDriverEmbed = discord.Embed(
+                title=f"Retired {self.driver.ID}| {self.driver.firstName} {self.driver.lastName}",
+                description="The driver has been retired and is no longer active."
+            )
+        retiredDriverView = discord.ui.View()
+        retiredDriverView.add_item(returnToMenuButton(self.bot))
+        retiredDriverView.add_item(returnToDriverButton(self.bot, self.driver))
+        await interaction.response.send_message(embed=retiredDriverEmbed, view=retiredDriverView)
+
+
+class deleteAllDriversButton(discord.ui.Button):
+    
+    def __init__(self, bot: MyBot):
+
+        self.bot = bot
+        super().__init__(label="Delete All Drivers")
+        
+    async def callback(self, interaction: discord.Interaction):
+        
+        async def confirm(interaction: discord.Interaction):
+
+            confirmEmbed = discord.Embed(title="All drivers deleted from database.")
+            confirmView = discord.ui.View()
+            confirmView.add_item(returnToMenuButton(self.bot))
+            self.bot.driverManager.removeAllDrivers()
+            await interaction.response.send_message(embed=confirmEmbed, view=confirmView)
+
+        async def deny(interaction: discord.Interaction):
+
+            denyEmbed = discord.Embed(title="Operation Cancelled.")
+            denyView = discord.ui.View()
+            denyView.add_item(returnToMenuButton(self.bot))
+            await interaction.response.send_message(embed=denyEmbed, view=denyView)
+
+        areYouSureEmbed = discord.Embed(
+            title=f"Are you sure you want to delete all drivers from the database?",
+            description="This action cannot be reversed!"
+        )
+        await interaction.response.send_message(
+            embed=areYouSureEmbed,
+            view=AreYouSure(confirm, deny)
+        )
+
+
 class deleteDriverButton(discord.ui.Button):
 
     def __init__(self, bot: MyBot, driver: Driver):
@@ -497,7 +560,7 @@ class deleteDriverButton(discord.ui.Button):
 
         async def confirm(interaction: discord.Interaction):
 
-            confirmEmbed = discord.Embed(title="Operation Cancelled.")
+            confirmEmbed = discord.Embed(title="Driver deleted from database.")
             confirmView = discord.ui.View()
             confirmView.add_item(returnToMenuButton(self.bot))
             self.bot.driverManager.removeDriver(self.driver.ID)
