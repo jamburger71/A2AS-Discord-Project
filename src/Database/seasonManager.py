@@ -14,6 +14,8 @@ YEAR = "Year"
 POINTSMODEL = "PointsModel"
 POINTFORPOLE = "PointForPole"
 
+EVENTTABLE = "EventData"
+
 class SeasonManager:
 
     def __init__(self, databaseConnection):
@@ -46,6 +48,16 @@ class SeasonManager:
             params = (seasonNo, )
             cursor.execute(query, params)
             return Season.new(cursor.fetchone())
+    
+    def getSeasonWithData(self, seasonNo: int) -> Season | None:
+
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"""SELECT * FROM {TABLENAME} 
+                WHERE {SEASONNO} = ?
+                INNER JOIN {EVENTTABLE} ON {TABLENAME}.{SEASONNO} = {EVENTTABLE}.{SEASONNO}"""
+            params = (seasonNo, )
+            cursor.execute(query, params)
+            return Season(cursor.fetchone())
 
     def getSeasons(self) -> list[Season]:
 

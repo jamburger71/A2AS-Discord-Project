@@ -42,7 +42,7 @@ class PrimarySponsorManager:
             cursor.execute(query, params)
             self.databaseConnection.commit()
 
-    def getSponsor(self, sponsorID: int | None) -> PrimarySponsor:
+    def getSponsor(self, sponsorID: int | None) -> PrimarySponsor | None:
 
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"SELECT * FROM {TABLENAME} WHERE {ID} = ?"
@@ -54,7 +54,7 @@ class PrimarySponsorManager:
 
         with closing(self.databaseConnection.cursor()) as cursor:
             cursor.execute(f"SELECT * FROM {TABLENAME}")
-            return [PrimarySponsor.new(sponsor) for sponsor in cursor.fetchall()]
+            return [PrimarySponsor(sponsor) for sponsor in cursor.fetchall()]
 
     def updateSponsor(self, sponsor: PrimarySponsor):
 
