@@ -75,12 +75,19 @@ class DriverManager:
             params = (driverID, )
             cursor.execute(query, params)
             self.databaseConnection.commit()
+    
+    def removeAllDrivers(self):
+
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"DELETE FROM {TABLENAME}"
+            cursor.execute(query)
+            self.databaseConnection.commit()
 
     def getDrivers(self) -> list[Driver]:
 
         with closing(self.databaseConnection.cursor()) as cursor:
             cursor.execute(f"SELECT * FROM {TABLENAME}")
-            return [Driver.new(driverData) for driverData in cursor.fetchall()]
+            return [Driver(driverData) for driverData in cursor.fetchall()]
 
     def getActiveDrivers(self, getInactive: bool = False) -> list[Driver]:
 
@@ -89,7 +96,7 @@ class DriverManager:
             query = f"SELECT * FROM {TABLENAME} WHERE {ISACTIVE} = ?"
             params = (activeState, )
             cursor.execute(query, params)
-            return [Driver.new(driverData) for driverData in cursor.fetchall()]
+            return [Driver(driverData) for driverData in cursor.fetchall()]
 
     def getDriver(self, driverID) -> Driver | None:
 
@@ -111,8 +118,3 @@ class DriverManager:
                 template = "An exception of type {0} occurred. Arguments: {1!r}"
                 message = template.format(type(e).__name__, e.args)
                 #discLogger.error(message)
-
-    def deactivateDriver(self, driverID):
-
-        with closing(self.databaseConnection.cursor()) as cursor:
-            cursor.execute(f"UPDATE {TABLENAME} SET {ISACTIVE} = 0 WHERE {ID} = {driverID}")

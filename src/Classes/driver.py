@@ -140,7 +140,6 @@ localeWeights = {
     'no_NO': 1,    # Norway
     'uk_UA': 1,    # Ukraine
     'ro_RO': 1,    # Romania
-    'he_IL': 1,    # Israel
     'bg_BG': 1,    # Bulgaria
     'sk_SK': 1,    # Slovakia
     'hr_HR': 1,    # Croatia
