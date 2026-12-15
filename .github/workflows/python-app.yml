@@ -6,7 +6,7 @@ name: Python application
 on:
   push:
   pull_request:
-    types: [opened, synchronise, reopened]
+    types: [opened, synchronize, reopened]
     branches: [ "main" ]
 
 permissions:
