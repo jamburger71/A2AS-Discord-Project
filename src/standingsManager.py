@@ -37,7 +37,7 @@ class standingsManager:
         oldSeason = self.bot.seasonManager.getSeason(season)
         if oldSeason is None:
             return
-        results = self.bot.resultManager.getResultsForSeason(season)
+        results: list[Result] = self.bot.resultManager.getResultsForSeason(season)
         for result in results:
             points = result.getPoints(oldSeason)
             standingsDriver[result.driver] += points
