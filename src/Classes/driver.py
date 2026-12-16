@@ -1,5 +1,7 @@
 from faker import Faker
+import pycountry
 import random
+
 
 class Driver:
 
@@ -24,9 +26,9 @@ class Driver:
         if dbinput is not None:
             return cls(dbinput)
         return None
-    
+
     def toTuple(self) -> tuple:
-        
+
         return (
             self.ID,
             self.isActive,
@@ -43,6 +45,10 @@ class Driver:
             self.contractCost,
         )
 
+    def fullName(self) -> str:
+
+        return f"{self.firstName} {self.lastName}"
+
     @classmethod
     def randomDriver(cls, driverID):
 
@@ -57,7 +63,11 @@ class Driver:
             firstName = faker.first_name_male() if isMale else faker.first_name_female()
             lastName = faker.last_name()
         age = random.randint(18, 45)
-        nationality = faker.country()
+        nationality = pycountry.countries.get(alpha_2=faker.current_country_code())
+        if nationality is not None:
+            nationality = nationality.name
+        else:
+            nationality = "Unknown"
         baseVal = random.randint(0, 100)
         deviation = random.randint(0, 25)
         qualiPace = max(min(random.randint(baseVal-deviation, baseVal+deviation), 100), 0)
@@ -68,8 +78,23 @@ class Driver:
         defending = max(min(random.randint(baseVal-deviation, baseVal+deviation), 100), 0)
         cost = random.randint(-10, 100)*1000
 
-        return Driver((driverID, True, firstName, lastName, nationality, age, qualiPace, racePace, wetPace, tyreManagement, aggressiveness, defending, cost))
+        return Driver((
+            driverID,
+            True,
+            firstName,
+            lastName,
+            nationality,
+            age,
+            qualiPace,
+            racePace,
+            wetPace,
+            tyreManagement,
+            aggressiveness,
+            defending,
+            cost))
 
+
+en_faker = Faker('en_GB')
 localeWeights = {
     'en_GB': 100,  # United Kingdom (Heartland of motorsport)
     'fr_FR': 75,   # France
@@ -115,7 +140,6 @@ localeWeights = {
     'no_NO': 1,    # Norway
     'uk_UA': 1,    # Ukraine
     'ro_RO': 1,    # Romania
-    'he_IL': 1,    # Israel
     'bg_BG': 1,    # Bulgaria
     'sk_SK': 1,    # Slovakia
     'hr_HR': 1,    # Croatia

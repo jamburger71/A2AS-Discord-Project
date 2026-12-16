@@ -37,6 +37,8 @@ class PrimarySponsor(Sponsor):
                 return f"Achieve {helpers.ordinalConv(self.target)} or above in qualifying."
             case TargetType.DOUBLEQUALIPOS:
                 return f"Have both cars achieve {helpers.ordinalConv(self.target)} or above in qualifying."
+            case _:
+                return "Unknown target type."
 
     def isTargetMet(self, result1: Result, result2: Result) -> bool:
 
