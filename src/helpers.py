@@ -17,3 +17,12 @@ def groupReturnsByN(n, iteratedList, defaultFillVal=None):
 
 def convertToPounds(amount: int) -> str:
     return f"£{amount:,}"
+
+def scaleText(text, length) -> str:
+    text = str(text)
+    if len(text) > length:
+        return text[:length-3]+"..."
+    elif len(text) == length:
+        return text
+    else:
+        return text + (" ")*(length - len(text))
