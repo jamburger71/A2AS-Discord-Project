@@ -61,3 +61,19 @@ class standingsManager:
             team = self.bot.teamManager.getTeamByID(element[0])
             sortedList[index] = (team, element[1])
         return sortedList
+
+    def getDriverPositionAndPoints(self, driverID) -> tuple[int, int] | None:
+
+        sortedStandings = self.getSortedDriverStandings()
+        for pos, driver in enumerate(sortedStandings):
+            if driver[0] == driverID:
+                return (pos+1, driver[1])
+        return None
+
+    def getTeamPositionAndPoints(self, teamID) -> tuple[int, int] | None:
+
+        sortedStandings = self.getSortedTeamStandings()
+        for pos, team in enumerate(sortedStandings):
+            if team[0] == teamID:
+                return (pos+1, team[1])
+        return None
