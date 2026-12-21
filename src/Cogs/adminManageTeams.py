@@ -19,37 +19,38 @@ class AdminManageTeams(commands.Cog):
     @app_commands.command(name="adminkeyvals")
     @app_commands.checks.has_role("Moderator")
     async def adminmanageteams(self, interaction: discord.Interaction):
-
-        teamEmbed = discord.Embed(
-            title="Admin Team Manager",
-            description="Manage the Team database here."
+        
+        manageContainer = discord.ui.Container()
+        
+        manageContainer.add_item(
+            discord.ui.TextDisplay(
+                content="## Admin Manage Teams"
+            )
         )
+        manageContainer.add_item(
+            discord.ui.TextDisplay(
+                content="Manage the Team database here."
+            )
+        )
+        manageContainer.add_item(discord.ui.Separator())
 
-        idText = ""
-        teamNameText = ""
-        teamOwnerText = ""
+        codeBlockText = "```ID   NAME            OWNER     \n"
         allTeams: list[Team] = self.bot.teamManager.getTeams()
         for team in allTeams:
-            idText += f"\n{team.ID}"
-            teamNameText += f"\n{team.name}"
-            ownerName = await interaction.client.fetch_user(int(team.ownerID))
-            teamOwnerText += f"\n{ownerName}"
-        teamEmbed.add_field(
-            name="ID:",
-            value=idText
+            codeBlockText += f"{team.ID:<4} {team.name:<15} {self.bot.get_user(int(team.ownerID))}\n"
+        codeBlockText += "```"
+        manageContainer.add_item(
+            discord.ui.TextDisplay(content=codeBlockText)
         )
-        teamEmbed.add_field(
-            name="Name:",
-            value=teamNameText
-        )
-        teamEmbed.add_field(
-            name="Owner:",
-            value=teamOwnerText
-        )
+        
+        buttonBar = discord.ui.ActionRow()
+        buttonBar.add_item(editTeamButton(self.bot))
+        manageContainer.add_item(buttonBar)
 
-        teamView = discord.ui.View(timeout=300)
+        teamView = discord.ui.LayoutView(timeout=300)
+        teamView.add_item(manageContainer)
 
-        await interaction.response.send_message(embed=teamEmbed)
+        await interaction.response.send_message(view=teamView)
 
 
 class editTeamButton(discord.ui.Button):
