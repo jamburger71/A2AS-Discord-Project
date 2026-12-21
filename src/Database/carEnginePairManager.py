@@ -7,7 +7,7 @@ from Classes.car import Car
 TABLENAME = "CarEnginePairs"
 CARTABLENAME = "CarData"
 ENGINETABLENAME = "EngineData"
-CARID = "CarID"
+CARID = "ID"
 ENGINEID = "EngineID"
 
 
@@ -22,8 +22,8 @@ class CarEnginePairManager:
                 CREATE TABLE IF NOT EXISTS {TABLENAME} (
                 {CARID} INT NOT NULL,
                 {ENGINEID} INT NOT NULL,
-                FOREIGN KEY {CARID} REFERENCES {CARTABLENAME}(ID),
-                FOREIGN KEY {ENGINEID} REFERENCES {ENGINETABLENAME}(ID),
+                FOREIGN KEY ({CARID}) REFERENCES {CARTABLENAME}(ID),
+                FOREIGN KEY ({ENGINEID}) REFERENCES {ENGINETABLENAME}(ID),
                 PRIMARY KEY ({CARID}, {ENGINEID})
                 )
             """)
@@ -34,13 +34,21 @@ class CarEnginePairManager:
             query = f"INSERT INTO {TABLENAME} VALUES (?, ?)"
             params = (carID, engineID)
             cursor.execute(query, params)
+            
+    def getPair(self, carID, engineID):
+
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"SELECT * FROM {TABLENAME} WHERE {CARID} = ? AND {ENGINEID} = ?"
+            params = (carID, engineID)
+            cursor.execute(query, params)
+            return cursor.fetchone()
 
     def getEnginesForCar(self, carID) -> list[Engine]:
 
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"""
                 SELECT {ENGINETABLENAME}.* FROM {ENGINETABLENAME}
-                INNER JOIN {TABLENAME} ON {TABLENAME}.{ENGINEID} = ID
+                INNER JOIN {TABLENAME} ON {TABLENAME}.{ENGINEID} = {ENGINETABLENAME}.ID
                 WHERE {TABLENAME}.{CARID} = ?"""
             params = (carID, )
             cursor.execute(query, params)
@@ -51,7 +59,7 @@ class CarEnginePairManager:
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"""
                 SELECT {CARTABLENAME}.* FROM {CARTABLENAME}
-                INNER JOIN {TABLENAME} ON {TABLENAME}.{CARID} = ID
+                INNER JOIN {TABLENAME} ON {TABLENAME}.{CARID} = {CARTABLENAME}.ID
                 WHERE {TABLENAME}.{ENGINEID} = ?"""
             params = (engineID, )
             cursor.execute(query, params)
