@@ -23,11 +23,11 @@ def testEngineManager():
 @pytest.fixture()
 def engineSampleSet():
     set = []
-    set.append(Engine(("E1", "Ferrari", 2006, 600, 65, 2500000)))
-    set.append(Engine(("RB12", "Honda", 2005, 575, 80, 1400000)))
-    set.append(Engine(("F106V8", "Toyota", 2007, 750, 85, 3000000)))
-    set.append(Engine(("Engine", "Maker", 2010, 999, 100, 100)))
-    set.append(Engine(("EcoBoom", "Ford", 2010, 230, 5, 10000)))
+    set.append(Engine((1, "E1", "Ferrari", 2006, 600, 65, 2500000)))
+    set.append(Engine((2, "RB12", "Honda", 2005, 575, 80, 1400000)))
+    set.append(Engine((3, "F106V8", "Toyota", 2007, 750, 85, 3000000)))
+    set.append(Engine((4, "Engine", "Maker", 2010, 999, 100, 100)))
+    set.append(Engine((5, "EcoBoom", "Ford", 2010, 230, 5, 10000)))
     return set
 
 def testInsertAndGetEngine(testEngineManager, engineSampleSet):
@@ -35,7 +35,7 @@ def testInsertAndGetEngine(testEngineManager, engineSampleSet):
     # ACT
     for engine in engineSampleSet:
         testEngineManager.insertEngine(engine)
-    fetchedEngine = testEngineManager.getEngine(engineSampleSet[1].model)
+    fetchedEngine = testEngineManager.getEngine(engineSampleSet[1].ID)
     # ASSERT
     assert fetchedEngine.toTuple() == engineSampleSet[1].toTuple()
 
@@ -65,13 +65,13 @@ def testUpdateEngine(testEngineManager, engineSampleSet):
     # ACT
     for engine in engineSampleSet:
         testEngineManager.insertEngine(engine)
-    originalEngine = testEngineManager.getEngine("E1")
-    unchangedEngine = testEngineManager.getEngine("RB12")
+    originalEngine = testEngineManager.getEngine(1)
+    unchangedEngine = testEngineManager.getEngine(2)
     originalEngine.manufacturer = "Lamborghini"
     originalEngine.year = 2019
     testEngineManager.updateEngine(originalEngine)
-    changedEngine = testEngineManager.getEngine("E1")
-    unchangedEngine2 = testEngineManager.getEngine("RB12")
+    changedEngine = testEngineManager.getEngine(1)
+    unchangedEngine2 = testEngineManager.getEngine(2)
     # ASSERT
     assert originalEngine.toTuple() == changedEngine.toTuple()
     assert unchangedEngine.toTuple() == unchangedEngine2.toTuple()
@@ -81,9 +81,9 @@ def testDeleteEngine(testEngineManager, engineSampleSet):
     # ACT
     for engine in engineSampleSet:
         testEngineManager.insertEngine(engine)
-    testEngineManager.deleteEngine("E1")
+    testEngineManager.deleteEngine(1)
     remainingEngines = testEngineManager.getEngines()
-    missingEngine = testEngineManager.getEngine("E1")
+    missingEngine = testEngineManager.getEngine(1)
     # ASSERT
     assert len(remainingEngines) == len(engineSampleSet) - 1
     assert missingEngine is None
