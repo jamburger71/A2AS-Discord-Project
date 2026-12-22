@@ -1,6 +1,6 @@
 from Classes.team import Team
 import discord
-from discord import app_commands, Interaction
+from discord import app_commands
 from discord.ext import commands
 import logging
 
@@ -16,12 +16,12 @@ class AdminManageTeams(commands.Cog):
     async def cog_load(self):
         logging.info("AdminManageTeams cog loaded successfully.")
 
-    @app_commands.command(name="adminkeyvals")
+    @app_commands.command(name="adminmanageteams")
     @app_commands.checks.has_role("Moderator")
     async def adminmanageteams(self, interaction: discord.Interaction):
-        
+
         manageContainer = discord.ui.Container()
-        
+
         manageContainer.add_item(
             discord.ui.TextDisplay(
                 content="## Admin Manage Teams"
@@ -42,7 +42,7 @@ class AdminManageTeams(commands.Cog):
         manageContainer.add_item(
             discord.ui.TextDisplay(content=codeBlockText)
         )
-        
+
         buttonBar = discord.ui.ActionRow()
         buttonBar.add_item(editTeamButton(self.bot))
         manageContainer.add_item(buttonBar)
@@ -85,7 +85,32 @@ class editTeamModal(discord.ui.Modal):
         except ValueError:
             await interaction.response.send_message("Invalid team ID: Must be a number.")
             return
-        team = self.bot.teamManager.getTeamByID(int(self.teamID.value))
+        team: Team | None = self.bot.teamManager.getTeamByID(int(self.teamID.value))
+        if team is None:
+            await interaction.response.send_message(f"Team with ID {self.teamID.value} not found.")
+            return
+        teamViewContainer = discord.ui.Container()
+        teamViewContainer.add_item(
+            discord.ui.TextDisplay(f"# Editing {team.name} (ID: {team.ID})")
+        )
+        if team.car is not None:
+            teamCar = self.bot.carManager.getCar(int(team.car)).asName()
+        else:
+            teamCar = "None"
+        if team.engine is not None:
+            teamEngine = self.bot.engineManager.getEngine(int(team.engine)).asName()
+        else:
+            teamEngine = "None"
+        if team.driverOne is not None:
+            driverOne = self.bot.driverManager.getDriver(team.driverOne).fullName()
+        teamViewContainer.add_item(discord.ui.Separator())
+        teamText = f"```Description: {team.desc}\n"
+        f"Nationality: {team.nationality}\n"
+        f"Owner: {self.bot.get_user(int(team.ownerID))} ({team.ownerID})/n"
+        f"Car: {teamCar}\n"
+        f"Engine: {teamEngine}\n"
+        f"Driver 1: {driver}\n"
+        f"Driver 2: {driver}\n"
 
 
 async def setup(bot: MyBot):
