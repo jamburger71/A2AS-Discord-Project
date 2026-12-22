@@ -1,3 +1,5 @@
+from Database.primarySponsorManager import PrimarySponsorManager
+from Database.driverManager import DriverManager
 import logging
 import sqlite3
 import yaml
@@ -27,7 +29,12 @@ ISACTIVE = "IsActive"
 
 class TeamManager:
 
-    def __init__(self, databaseConnection):
+    def __init__(
+        self,
+        databaseConnection: sqlite3.Connection,
+        driverManager: DriverManager,
+        primarySponsorManager: PrimarySponsorManager,
+    ):
 
         self.databaseConnection: sqlite3.Connection = databaseConnection
 
@@ -75,13 +82,18 @@ class TeamManager:
             params = (driverID, driverID)
             cursor.execute(query, params)
             return Team.new(cursor.fetchone())
+
+    def getTeamData(team: tuple) -> Team:
+
+        driver = 
     
     def getTeams(self) -> list[Team]:
-        
+
+        teams = []
         with closing(self.databaseConnection.cursor()) as cursor:
             cursor.execute(f"SELECT * FROM {TABLENAME}")
-            return [Team.new(team) for team in cursor.fetchall()]
-    
+            return [getTeamData(team) for team in cursor.fetchall()]
+
     def updateTeam(self, team: Team) -> None:
     
         with closing(self.databaseConnection.cursor()) as cursor:
