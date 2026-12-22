@@ -1,7 +1,7 @@
 class Engine:
 
     def __init__(self, dboutput: tuple):
-            
+
         self.ID = dboutput[0]
         self.model = dboutput[1]
         self.manufacturer = dboutput[2]
@@ -13,9 +13,10 @@ class Engine:
     @classmethod
     def new(cls, dbinput: tuple | None):
 
-        if dbinput is None: return None
+        if dbinput is None:
+            return None
         return cls(dboutput=dbinput)
-    
+
     def toTuple(self):
 
         return (
@@ -27,3 +28,7 @@ class Engine:
             self.reliability,
             self.price
         )
+
+    def asName(self) -> str:
+
+        return f"{self.model} {self.manufacturer}"

@@ -1,7 +1,7 @@
 class Car:
 
     def __init__(self, dboutput: tuple):
-            
+
         self.ID = dboutput[0]
         self.name = dboutput[1]
         self.description = dboutput[2]
@@ -20,19 +20,20 @@ class Car:
     @classmethod
     def new(cls, dbinput: tuple | None):
 
-        if dbinput is None: return None
+        if dbinput is None:
+            return None
         return cls(dboutput=dbinput)
-        
+
     def toTuple(self) -> tuple:
 
         return (
-            self.ID, 
-            self.name, 
-            self.description, 
-            self.manufacturer, 
-            self.year, 
+            self.ID,
+            self.name,
+            self.description,
+            self.manufacturer,
+            self.year,
             self.carClass,
-            self.maxTeams, 
+            self.maxTeams,
             self.defaultWeight,
             self.baseWeight,
             self.weightUpgradeSize,
@@ -41,3 +42,7 @@ class Car:
             self.dragUpgradeSize,
             self.maxDragUpgrades
         )
+
+    def asName(self) -> str:
+
+        return f"{self.year} {self.manufacturer} {self.name}"
