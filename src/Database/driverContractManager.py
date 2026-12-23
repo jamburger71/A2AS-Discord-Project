@@ -4,6 +4,8 @@ from contextlib import closing
 from Classes.contract import Contract
 
 TABLENAME = "DriverContractData"
+DRIVERTABLENAME = "DriverData"
+TEAMTABLENAME = "TeamData"
 ID = "ID"
 DRIVERID = "DriverID"
 TEAMID = "TeamID"
@@ -27,7 +29,9 @@ class DriverContractManager:
                 {SLOT} INT,
                 {LENGTH} INT,
                 {REMAINING} INT,
-                {ACTIVE} INT)
+                {ACTIVE} INT,
+                FOREIGN KEY {DRIVERID} REFERENCES {DRIVERTABLENAME}.ID,
+                FOREIGN KEY {TEAMID} REFERENCES {TEAMTABLENAME}.ID)
             """)
 
     def insertContract(self, contract: Contract):
