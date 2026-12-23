@@ -103,6 +103,10 @@ class editTeamModal(discord.ui.Modal):
             teamEngine = "None"
         if team.driverOne is not None:
             driverOne = self.bot.driverManager.getDriver(team.driverOne).fullName()
+        else:
+            driverOne = "None"
+        if team.driverTwo is not None:
+            driverTwo = self.bot.driverManager.getDriver(team.driverTwo).fullName()
         teamViewContainer.add_item(discord.ui.Separator())
         teamText = f"```Description: {team.desc}\n"
         f"Nationality: {team.nationality}\n"
