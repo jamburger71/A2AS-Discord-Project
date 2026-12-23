@@ -4,75 +4,80 @@ from Classes.team import Team
 from Classes.driver import Driver
 
 
-class standingsManager:
+class StandingsManager:
+    
+    currentSeasonStandingsDrivers: dict[int, int] = {}
+    currentSeasonStandingsTeams: dict[int, int] = {}
 
-    def __init__(self, bot: MyBot):
+    @classmethod
+    def calculateStandings(cls, bot: MyBot):
 
-        self.bot: MyBot = bot
-
-        self.calculateStandings()
-
-    def calculateStandings(self):
-
-        season = self.bot.keyValManager.getKeyVal("CurrentSeason")
+        season = bot.keyValManager.getKeyVal("CurrentSeason")
         if season is None:
             return
-        currentSeason = self.bot.seasonManager.getSeason(season)
+        currentSeason = bot.seasonManager.getSeason(season)
         if currentSeason is None:
             return
 
-        self.currentSeasonStandingsDrivers = {}
-        self.currentSeasonStandingsTeams = {}
+        cls.currentSeasonStandingsDrivers = {}
+        cls.currentSeasonStandingsTeams = {}
 
-        seasonResults = self.bot.resultManager.getResultsForSeason(season)
+        seasonResults = bot.resultManager.getResultsForSeason(season)
         for result in seasonResults:
             points = result.getPoints(currentSeason)
-            self.currentSeasonStandingsDrivers[result.driver] += points
-            self.currentSeasonStandingsTeams[result.team] += points
+            cls.currentSeasonStandingsDrivers[result.driver] += points
+            cls.currentSeasonStandingsTeams[result.team] += points
 
-    def getStandingsForEarlierSeason(self, season: int) -> tuple[dict, dict] | None:
+    @classmethod
+    def getStandingsForEarlierSeason(cls, bot: MyBot, season: int) -> tuple[dict, dict] | None:
 
         standingsDriver = {}
         standingsTeam = {}
-        oldSeason = self.bot.seasonManager.getSeason(season)
+        oldSeason = bot.seasonManager.getSeason(season)
         if oldSeason is None:
             return
-        results: list[Result] = self.bot.resultManager.getResultsForSeason(season)
+        results: list[Result] = bot.resultManager.getResultsForSeason(season)
         for result in results:
             points = result.getPoints(oldSeason)
             standingsDriver[result.driver] += points
             standingsTeam[result.team] += points
         return standingsDriver, standingsTeam
 
-    def getSortedDriverStandings(self) -> list[tuple[Driver, int]]:
+    @classmethod
+    def getSortedDriverStandings(cls, bot: MyBot) -> list[tuple[Driver, int]]:
 
-        sortedList = list(self.currentSeasonStandingsDrivers.items())
+        sortedList = list(cls.currentSeasonStandingsDrivers.items())
+        sortedDriverList = []
         sortedList.sort(key=lambda tup: tup[1])
-        for index, element in enumerate(sortedList):
-            driver = self.bot.driverManager.getDriver(element[0])
-            sortedList[index] = (driver, element[1])
-        return sortedList
+        for element in sortedList:
+            driver = bot.driverManager.getDriver(element[0])
+            sortedDriverList.append((driver, element[1]))
+        return sortedDriverList
 
-    def getSortedTeamStandings(self) -> list[tuple[Team, int]]:
+    @classmethod
+    def getSortedTeamStandings(cls, bot: MyBot) -> list[tuple[Team, int]]:
 
-        sortedList = list(self.currentSeasonStandingsTeams.items())
+        sortedList = list(cls.currentSeasonStandingsTeams.items())
         sortedList.sort(key=lambda tup: tup[1])
-        for index, element in enumerate(sortedList):
-            team = self.bot.teamManager.getTeamByID(element[0])
-            sortedList[index] = (team, element[1])
-        return sortedList
+        convertedList = []
+        for element in enumerate(sortedList):
+            team = bot.teamManager.getTeamByID(element[0])
+            convertedList.append((team, element[1]))
+        return convertedList
 
-    def getDriverPositionAndPoints(self, driverID) -> tuple[int, int] | None:
+    @classmethod
+    def getDriverPositionAndPoints(cls, bot: MyBot, driverID) -> tuple[int, int] | None:
 
-        sortedStandings = self.getSortedDriverStandings()
+        sortedStandings = cls.getSortedDriverStandings(bot)
         for pos, driver in enumerate(sortedStandings):
             if driver[0] == driverID:
                 return (pos+1, driver[1])
         return None
 
-    def getTeamPositionAndPoints(self, teamID) -> tuple[int, int] | None:
+    @classmethod
+    def getTeamPositionAndPoints(cls, bot: MyBot, teamID) -> tuple[int, int] | None:
 
-        sortedStandings = self.getSortedTeamStandings()
+        sortedStandings = cls.getSortedTeamStandings(bot)
         for pos, team in enumerate(sortedStandings):
             if team[0] == teamID:
                 return (pos+1, team[1])

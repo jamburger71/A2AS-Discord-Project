@@ -53,7 +53,7 @@ class EngineManager:
             cursor.execute(query, params)
             self.databaseConnection.commit()
     
-    def getEngine(self, engineModel: str) -> Engine:
+    def getEngine(self, engineModel: str | None) -> Engine | None:
         
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"SELECT * FROM {DATABASE_NAME} WHERE {MODEL} = ?"
@@ -67,13 +67,13 @@ class EngineManager:
             query = f"SELECT * FROM {DATABASE_NAME} WHERE {YEAR} = ?"
             params = (year, )
             cursor.execute(query, params)
-            return [Engine.new(engine) for engine in cursor.fetchall()]
+            return [Engine(engine) for engine in cursor.fetchall()]
     
     def getEngines(self) -> list[Engine]:
         
         with closing(self.databaseConnection.cursor()) as cursor:
             cursor.execute(f"SELECT * FROM {DATABASE_NAME}")
-            return [Engine.new(engine) for engine in cursor.fetchall()]
+            return [Engine(engine) for engine in cursor.fetchall()]
     
     def deleteEngine(self, engineModel: str):
         

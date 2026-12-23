@@ -15,6 +15,7 @@ from Classes.sponsor import Sponsor
 from Classes.primarySponsor import PrimarySponsor
 from Classes.result import Result
 from Classes.season import Season
+from standingsManager import StandingsManager
 
 
 class MyTeam(commands.Cog):
@@ -33,125 +34,140 @@ class MyTeam(commands.Cog):
             logging.info(f"No team found for user {interaction.user.id}")
             noTeamEmbed = discord.Embed(
                 title = "You don't own a team!",
-                description = "If there are available team slots, you cannl use /registerteam to set up your team."
+                description = "If there are available team slots, you can use /registerteam to set up your team."
             )
             await interaction.response.send_message(embed = noTeamEmbed)
-            return
-
-        def filterWins(result: Result):
-            return result.racePosition == 1
-
-        def filterPodiums(result: Result):
-            return result.racePosition >= 3
-
-        teamResults = self.bot.resultManager.getAllResultsForTeam(team.ID)
-        myTeamEmbed = discord.Embed(
-            title = team.name,
-            description = f"Entries: {len(teamResults)}\nWins: {len([res for res in teamResults if res.racePosition == 1])}\nPodiums: {len([res for res in teamResults if res.racePosition <= 3])}\nPoles: {len([res for res in teamResults if res.qualiPosition == 1])}"
-        )
-
-        carText = "No Car"
-        if team.car is not None:
-            car: Car = self.bot.carManager.getCar(team.car)
-            carText = f"{car.manufacturer} {car.name}"
-
-        engineText = "No Engine"
-        if team.engine is not None:
-            engine: Engine = self.bot.engineManager.getEngine(team.engine)
-            engineText = f"{engine.manufacturer} {engine.model}"
-
-        myTeamEmbed.add_field(
-            name = "## Car", 
-            value = f"**Chassis:** {carText}\n**Engine:** {engineText}\n**Upgrades:**\n    Drag: {team.dragUpgrades}\n    Weight: {team.weightUpgrades}",
-            inline = False
-        )
-
-        teamDriver1Text = "No Driver Signed"
-        teamDriverOne = self.bot.driverManager.getDriver(team.driverOne)
-        if teamDriverOne is not None:
-            teamDriver1Text = f"{teamDriverOne.firstName} {teamDriverOne.lastName} (Points: N/A)"
-
-        teamDriver2Text = "No Driver Signed"
-        teamDriverTwo = self.bot.driverManager.getDriver(team.driverTwo)
-        if teamDriverTwo is not None:
-            teamDriver2Text = f"{teamDriverTwo.firstName} {teamDriverTwo.lastName} (Points: N/A)"
-
-        myTeamEmbed.add_field(
-            name = "## Drivers",
-            value = f"**Driver 1:** {teamDriver1Text}\n**Driver 2:** {teamDriver2Text}",
-            inline = False
-        )
-
-        primarySponsorText = "No Primary Sponsor"
-        primarySponsor = self.bot.primarySponsorManager.getSponsor(team.primarySponsor)
-        if primarySponsor is not None:
-            primarySponsorText = f"{primarySponsor.name}\n    Race Payout: £{primarySponsor.racePay}\n    Bonus Requirement: {primarySponsor.target}\n    Bonus Payout: £{primarySponsor.targetReward}"
-
-        secondary1text = "No Secondary Sponsor 1"
-        secondarySponsor1 = self.bot.secondarySponsorManager.getSponsor(team.secondarySponsor1)
-        if secondarySponsor1 is not None:
-            secondary1text = f"{secondarySponsor1.name}\n    Race Payout: £{secondarySponsor1.racePay}"
-
-        secondary2text = "No Secondary Sponsor 2"
-        secondarySponsor2 = self.bot.secondarySponsorManager.getSponsor(team.secondarySponsor2)
-        if secondarySponsor2 is not None:
-            secondary2text = f"{secondarySponsor2.name}\n    Race Payout: £{secondarySponsor2.racePay}"
-
-        secondary3text = "No Secondary Sponsor 3"
-        secondarySponsor3 = self.bot.secondarySponsorManager.getSponsor(team.secondarySponsor3)
-        if secondarySponsor3 is not None:
-            secondary3text = f"{secondarySponsor3.name}\n    Race Payout: £{secondarySponsor3.racePay}"
-
-        myTeamEmbed.add_field(
-            name = "## Finances",
-            value = f"**Current Funds:** {team.currentFunds}\n**Primary Sponsor:** {primarySponsorText}\n**Secondary Sponsor 1:** {secondary1text}\n **Secondary Sponsor 2:** {secondary2text}\n**Secondary Sponsor 3:** {secondary3text}",
-            inline = False
-        )
-
-        myTeamView = discord.ui.View(timeout=300)
-        myTeamView.add_item(manageTeamButton(self.bot, team))
-        myTeamView.add_item(manageDriversButton(self.bot, team))
-        myTeamView.add_item(manageCarButton(self.bot, team))
-        myTeamView.add_item(manageSponsorsButton(self.bot, team))
-
-        await interaction.response.send_message(embed = myTeamEmbed, view = myTeamView)
-
-        logging.info(f"Team found for user {interaction.user.id}: {team.name} (ID: {team.ID})")
+        else:
+            await interaction.response.send_message(view=MyTeamLayout(self.bot, team))
 
 
-class manageDriversButton(discord.ui.Button):
-
+class MyTeamLayout(discord.ui.LayoutView):
+    
     def __init__(self, bot, team: Team):
 
-        super().__init__(label = "Manage Drivers")
+        super().__init__()
         self.bot = bot
         self.team = team
+        bigContainer = discord.ui.Container()
+        
+        titleSection = discord.ui.Section(
+            discord.ui.TextDisplay(
+                f"#{team.name} - Team Management\n"
+                f"Nationality: {team.nationality}\n"
+                f"Owner: {bot.get_user(team.ownerID)}\n"
+            ),
+            accessory = discord.ui.Button(label = "Manage Team Details", style = discord.ButtonStyle.primary, custom_id = "manage_team")
+        )
+        titleSection.accessory.callback = self.on_team_click
+        bigContainer.add_item(titleSection)
+        
+        car = bot.carManager.getCar(team.car)
+        engine = bot.engineManager.getEngine(team.engine)
+        if car is not None:
+            carText = f"{car.manufacturer} - {car.name}"
+        else:
+            carText = "No Car"
+        if engine is not None:
+            engineText = f"{engine.manufacturer} - {engine.model}"
+        else: 
+            engineText = "No Engine"
+        
+        vehicleSection = discord.ui.Section(
+            discord.ui.TextDisplay(
+                f"**Car:** {carText}\n"
+                f"**Engine:** {engineText}\n"
+                f"**Upgrades:** Drag: {team.dragUpgrades}, Weight: {team.weightUpgrades}\n"
+            ),
+            accessory = discord.ui.Button(label = "Manage Car", style = discord.ButtonStyle.primary, custom_id = "manage_car")
+        )
+        vehicleSection.accessory.callback = self.on_car_click
+        bigContainer.add_item(vehicleSection)
+        
+        driverOne = bot.driverManager.getDriver(team.driverOne)
+        driverTwo = bot.driverManager.getDriver(team.driverTwo)
+        if driverOne is not None:
+            driverOneText = f"{driverOne.ID} - {driverOne.firstName} {driverOne.lastName}"
+        else:
+            driverOneText = "No Driver Signed"
+        if driverTwo is not None:
+            driverTwoText = f"{driverTwo.ID} - {driverTwo.firstName} {driverTwo.lastName}"
+        else:
+            driverTwoText = "No Driver Signed"
+        
+        driverSection = discord.ui.Section(
+            discord.ui.TextDisplay(
+                f"**Driver 1:** {driverOneText}\n"
+                f"**Driver 2:** {driverTwoText}\n"
+            ),
+            accessory = discord.ui.Button(label = "Manage Drivers", style = discord.ButtonStyle.primary, custom_id = "manage_drivers")
+        )
+        driverSection.accessory.callback = self.on_drivers_click
+        bigContainer.add_item(driverSection)
+        
+        primarySponsor = bot.primarySponsorManager.getSponsor(team.primarySponsor)
+        secondarySponsor1 = bot.secondarySponsorManager.getSponsor(team.secondarySponsor1)
+        secondarySponsor2 = bot.secondarySponsorManager.getSponsor(team.secondarySponsor2)
+        secondarySponsor3 = bot.secondarySponsorManager.getSponsor(team.secondarySponsor3)
+        if primarySponsor is not None:
+            primarySponsorText = f"{primarySponsor.name} - Race Pay: £{primarySponsor.racePay}\n"
+            f"Bonus Requirement: {primarySponsor.getRewardText()}\n"
+            f"Bonus Payout: £{primarySponsor.targetReward}"
+        else:
+            primarySponsorText = "No Primary Sponsor"
+        if secondarySponsor1 is not None:
+            secondarySponsor1Text = f"{secondarySponsor1.name} - Race Pay: £{secondarySponsor1.racePay}"
+        else:
+            secondarySponsor1Text = "No Secondary Sponsor 1"
+        if secondarySponsor2 is not None:
+            secondarySponsor2Text = f"{secondarySponsor2.name} - Race Pay: £{secondarySponsor2.racePay}"
+        else:
+            secondarySponsor2Text = "No Secondary Sponsor 2"
+        if secondarySponsor3 is not None:
+            secondarySponsor3Text = f"{secondarySponsor3.name} - Race Pay: £{secondarySponsor3.racePay}"
+        else:
+            secondarySponsor3Text = "No Secondary Sponsor 3"
+        
+        sponsorSection = discord.ui.Section(
+            discord.ui.TextDisplay(
+                f"**Primary Sponsor:** {primarySponsorText}\n"
+                f"**Secondary Sponsor 1:** {secondarySponsor1Text}\n"
+                f"**Secondary Sponsor 2:** {secondarySponsor2Text}\n"
+                f"**Secondary Sponsor 3:** {secondarySponsor3Text}\n"
+            ),
+            accessory = discord.ui.Button(label = "Manage Sponsors", style = discord.ButtonStyle.primary, custom_id = "manage_sponsors")
+        )
+        sponsorSection.accessory.callback = self.on_sponsors_click
+        bigContainer.add_item(sponsorSection)
+        
+        self.add_item(bigContainer)
 
-    async def callback(self, interaction: discord.Interaction):
-
+    async def on_team_click(self, interaction: discord.Interaction):
+        
+        return
+    
+    async def on_car_click(self, interaction: discord.Interaction):
+        
+        return
+    
+    async def on_drivers_click(self, interaction: discord.Interaction):
+        
         driversEmbed = discord.Embed(
             title = "Manage Drivers",
             description = "Hire, fire and check your driver stats here."
         )
         driversView = discord.ui.View(timeout = 300)
         
-        currentSeason: Season = self.bot.seasonManager.getCurrentSeason()
-        seasonResults = self.bot.resultsManager.getResultsForSeason(currentSeason.seasonNo)
-        seasonStandings: list[tuple] = helpers.getCurrentStandings(seasonResults, currentSeason.pointsModel, currentSeason.pointForPole)
-        
         if self.team.driverOne is not None:
             driver1 = self.bot.driverManager.getDriver(self.team.driverOne)
-            for index, driver in enumerate(seasonStandings):
-                if driver[0] == driver1.ID:
-                    driver1position = helpers.ordinalConv(index+1)
-                    driver1points = driver[1]
-                    break
+            currentStats = StandingsManager.getDriverPositionAndPoints(self.bot, driver1.ID)
+            if currentStats is None:
+                currentStats = ("N/A", 0)
             driversEmbed.add_field(
                 name = f"{driver1.firstName} {driver1.lastName}",
                 value = f"""
                 Age: {driver1.age}
                 Nationality: {driver1.nationality}
-                Current Position: {driver1position} (Points: {driver1points})
+                Current Position: {currentStats[0]} (Points: {currentStats[1]})
                 ### Stats:
                 Qualifying Pace: {driver1.qualiPace}
                 Race Pace: {driver1.racePace}
@@ -172,17 +188,15 @@ class manageDriversButton(discord.ui.Button):
             driversView.add_item(hireDriverButton(1, self.team, self.bot))
         if self.team.driverTwo is not None:
             driver2 = self.bot.driverManager.getDriver(self.team.driverTwo)
-            for index, driver in enumerate(seasonStandings):
-                if driver[0] == driver2.ID:
-                    driver2position = helpers.ordinalConv(index+1)
-                    driver2points = driver[1]
-                    break
+            currentStats = self.bot.standingsManager.getDriverPositionAndPoints(driver2.ID)
+            if currentStats is None:
+                currentStats = ("N/A", 0)
             driversEmbed.add_field(
                 name = f"{driver2.firstName} {driver2.lastName}",
                 value = f"""
                 Age: {driver2.age}
                 Nationality: {driver2.nationality}
-                Current Position: {driver2position} (Points: {driver2points})
+                Current Position: {currentStats[0]} (Points: {currentStats[1]})
                 ### Stats:
                 Qualifying Pace: {driver2.qualiPace}
                 Race Pace: {driver2.racePace}
@@ -203,6 +217,11 @@ class manageDriversButton(discord.ui.Button):
             driversView.add_item(hireDriverButton(2, self.team, self.bot))
 
         await interaction.response.send_message(embed = driversEmbed, view = driversView)
+    
+    async def on_sponsors_click(self, interaction: discord.Interaction):
+        
+        return
+
 
 class hireDriverButton(discord.ui.Button):
 
@@ -236,17 +255,19 @@ class hireDriverButton(discord.ui.Button):
                 driver: Driver = self.availableDrivers[(page*10)+i]
                 driverAvg = (driver.qualiPace + driver.racePace + driver.wetPace + driver.tyreManagement + driver.aggressiveness + driver.defending)/6
                 embed.add_field(
-                    name = f"{driver.firstName} {driver.lastName} - ID: {driver.ID}",
+                    name = f" {driver.ID} | {driver.firstName} {driver.lastName}",
                     value = f"""QPACE: {driver.qualiPace} RPACE: {driver.racePace} WPACE: {driver.wetPace}
                     TYRE: {driver.tyreManagement} AGG: {driver.aggressiveness} DEF: {driver.defending}
                     AVG: {driverAvg} COST: {driver.contractCost}"""
                 )
             self.pageEmbeds.append(embed)
+        if self.pageEmbeds == []:
+            self.pageEmbeds.append(discord.Embed(title = "No Drivers Available", description = "There are no drivers available to hire at this time."))
         self.pageView = discord.ui.View()
-        self.currentPage = 1
+        self.currentPage = 0
         await interaction.response.send_message(embed = self.pageEmbeds[self.currentPage], view = self.pageView)
         
-        @discord.ui.button(label="Previous Page", style=discord.ButtonStyle.green, disabled=self.currentPage==1)
+        @discord.ui.button(label="Previous Page", style=discord.ButtonStyle.green, disabled=self.currentPage==0)
         async def previous_button(self, interaction: discord.Interaction, button: discord.ui.Button):
             
             self.currentPage -= 1
