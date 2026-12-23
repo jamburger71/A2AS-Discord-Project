@@ -1,7 +1,3 @@
-
-
-
-
 class Contract:
 
     def __init__(self, dbinput):
@@ -25,3 +21,10 @@ class Contract:
             self.remaining,
             self.active
         )
+    
+    @classmethod
+    def new(cls, dbinput):
+        
+        if dbinput is None:
+            return None
+        return cls(dbinput)

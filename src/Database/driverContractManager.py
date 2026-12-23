@@ -30,9 +30,131 @@ class DriverContractManager:
                 {ACTIVE} INT)
             """)
 
-    def insertContract(contract: Contract):
+    def insertContract(self, contract: Contract):
 
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"""INSERT INTO {TABLENAME} VALUES (?, ?, ?, ?, ?, ?, ?)"""
             params = contract.toTuple()
             cursor.execute(query, params)
+    
+    def getContractForTeam(self, teamID: int, slot: int) -> Contract | None:
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"""
+                SELECT * FROM {TABLENAME}
+                WHERE {TEAMID} = ?
+                AND {SLOT} = ?
+                AND {ACTIVE} = 1
+                """
+            params = (teamID, slot)
+            cursor.execute(query, params)
+            return Contract.new(cursor.fetchone())
+    
+    def getContractsForTeam(self, teamID: int) -> list[Contract]:
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"SELECT * FROM {TABLENAME} WHERE {TEAMID} = ? AND {ACTIVE} = 1"
+            params = (teamID, )
+            cursor.execute(query, params)
+            return [Contract(contract) for contract in cursor.fetchall()]
+    
+    def getAllTeamContracts(self, teamID: int) -> list[Contract]:
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"SELECT * FROM {TABLENAME} WHERE {TEAMID} = ?"
+            params = (teamID, )
+            cursor.execute(query, params)
+            return [Contract(contract) for contract in cursor.fetchall()]
+    
+    def getContractForDriver(self, driverID: int) -> Contract | None:
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"SELECT * FROM {TABLENAME} WHERE {DRIVERID} = ? AND {ACTIVE} = 1"
+            params = (driverID, )
+            cursor.execute(query, params)
+            return Contract.new(cursor.fetchone())
+    
+    def getAllDriverContracts(self, driverID: int) -> list[Contract]:
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"SELECT * FROM {TABLENAME} WHERE {DRIVERID} = ?"
+            params = (driverID, )
+            cursor.execute(query, params)
+            return [Contract(contract) for contract in cursor.fetchall()]
+    
+    def matureAllActiveContracts(self) -> list[Contract]:
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            cursor.execute(f"""
+                UPDATE {TABLENAME}
+                SET {REMAINING} = {REMAINING} - 1
+                WHERE {ACTIVE} = 1
+                """)
+            self.databaseConnection.commit()
+            
+            cursor.execute(f"""
+                SELECT * FROM {TABLENAME}
+                WHERE {REMAINING} = 0
+                AND {ACTIVE} = 1
+                """)
+            expiredContracts = [Contract(contract) for contract in cursor.fetchall()]
+            
+            cursor.execute(f"""
+                UPDATE {TABLENAME}
+                SET {ACTIVE} = 0
+                WHERE {REMAINING} = 0
+                AND {ACTIVE} = 1
+                """)
+            return expiredContracts
+    
+    def endContract(self, contractID: int):
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"UPDATE {TABLENAME} SET {ACTIVE} = 0 WHERE {ID} = ?"
+            params = (contractID, )
+            cursor.execute(query, params)
+            self.databaseConnection.commit()
+    
+    def extendContract(self, contractID: int, duration: int):
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"""
+                UPDATE {TABLENAME}
+                SET {ACTIVE} = 1
+                AND {REMAINING} = {REMAINING} + ?
+                AND {LENGTH} = {LENGTH} + ?
+                WHERE {ID} = ?
+                """
+            params = (duration, duration, contractID)
+            cursor.execute(query, params)
+            self.databaseConnection.commit()
+    
+    def getActiveContracts(self) -> list[Contract]:
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            cursor.execute(f"SELECT * FROM {TABLENAME} WHERE {ACTIVE} = 1")
+            return [Contract(contract) for contract in cursor.fetchall()]
+    
+    def getContracts(self) -> list[Contract]:
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            cursor.execute(f"SELECT * FROM {TABLENAME}")
+            return [Contract(contract) for contract in cursor.fetchall()]
+    
+    def editContract(self, contract: Contract):
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            cursor.execute(f"""
+                UPDATE {TABLENAME}
+                SET ({ID}, {DRIVERID}, {TEAMID}, {SLOT}, {LENGTH}, {REMAINING}, {ACTIVE})
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """)
+            self.databaseConnection.commit()
+    
+    def deleteContract(self, contractID: int):
+        
+        with closing(self.databaseConnection.cursor()) as cursor:
+            query = f"DELETE FROM {TABLENAME} WHERE {ID} = ?"
+            params = (contractID, )
+            cursor.execute(query, params)
+            self.databaseConnection.commit()
