@@ -31,7 +31,7 @@ class CarManager:
         with closing(self.databaseConnection.cursor()) as cursor:
             cursor.execute(f"""
                 CREATE TABLE IF NOT EXISTS {TABLENAME} (
-                {ID} SMALLTEXT PRIMARY KEY,
+                {ID} INT PRIMARY KEY,
                 {NAME} SMALLTEXT,
                 {DESCRIPTION} TEXT,
                 {MANUFACTURER} SMALLTEXT,
@@ -56,7 +56,7 @@ class CarManager:
             cursor.execute(query, params)
             self.databaseConnection.commit()
 
-    def getCar(self, carID: str) -> Car:
+    def getCar(self, carID: int) -> Car:
 
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"SELECT * FROM {TABLENAME} WHERE ID = ?"

@@ -6,3 +6,4 @@
 **/__pycache__/*
 discord.log
 axs-android-arm64
+.vscode/*

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from Database.databaseManager import DatabaseManager
 from Database.carClassManager import CarClassManager
+from Database.carEnginePairManager import CarEnginePairManager
 from Database.carManager import CarManager
 from Database.driverManager import DriverManager
 from Database.engineManager import EngineManager
@@ -35,6 +36,7 @@ class MyBot(commands.Bot):
         self.databaseManager = DatabaseManager(databaseName=os.getenv("DB_NAME"+".db") or "GenericDB.db")
         self.databaseConnection = self.databaseManager.databaseConnection
         self.carClassManager = CarClassManager(self.databaseConnection)
+        self.carEnginePairManager = CarEnginePairManager(self.databaseConnection)
         self.carManager = CarManager(self.databaseConnection)
         self.driverManager = DriverManager(self.databaseConnection)
         self.engineManager = EngineManager(self.databaseConnection)

@@ -25,12 +25,12 @@ def testCarManager():
 @pytest.fixture()
 def carSampleSet() -> list[Car]:
     set = []
-    set.append(Car(("car_tst_01", "Test", "Description", "Test", 2000, "tst_class", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
-    set.append(Car(("car_tst_02", "Test2", "Description", "Test", 2000, "tst_class", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
-    set.append(Car(("car_tst_03", "Test3", "Description", "Test", 2000, "tst_class", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
-    set.append(Car(("car_tst_04", "Test4", "Description", "Test", 2000, "tst_class_2", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
-    set.append(Car(("car_tst_05", "Test5", "Description", "Test", 2000, "tst_class_2", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
-    set.append(Car(("car_tst_06", "Test6", "Description", "Test", 2000, "tst_class_3", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
+    set.append(Car((1, "Test", "Description", "Test", 2000, "tst_class", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
+    set.append(Car((2, "Test2", "Description", "Test", 2000, "tst_class", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
+    set.append(Car((3, "Test3", "Description", "Test", 2000, "tst_class", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
+    set.append(Car((4, "Test4", "Description", "Test", 2000, "tst_class_2", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
+    set.append(Car((5, "Test5", "Description", "Test", 2000, "tst_class_2", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
+    set.append(Car((6, "Test6", "Description", "Test", 2000, "tst_class_3", 10, 800, 820, 2.5, 10, 1.07, 0.01, 10)))
     return set
 
 def testInsertAndGetCar(testCarManager, carSampleSet):

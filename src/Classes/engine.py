@@ -2,12 +2,13 @@ class Engine:
 
     def __init__(self, dboutput: tuple):
             
-        self.model = dboutput[0]
-        self.manufacturer = dboutput[1]
-        self.year = dboutput[2]
-        self.power = dboutput[3]
-        self.reliability = dboutput[4]
-        self.price = dboutput[5]
+        self.ID = dboutput[0]
+        self.model = dboutput[1]
+        self.manufacturer = dboutput[2]
+        self.year = dboutput[3]
+        self.power = dboutput[4]
+        self.reliability = dboutput[5]
+        self.price = dboutput[6]
 
     @classmethod
     def new(cls, dbinput: tuple | None):
@@ -18,6 +19,7 @@ class Engine:
     def toTuple(self):
 
         return (
+            self.ID,
             self.model,
             self.manufacturer,
             self.year,
