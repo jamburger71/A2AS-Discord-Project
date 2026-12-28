@@ -1,3 +1,4 @@
+import random
 
 
 class Team:
@@ -24,15 +25,22 @@ class Team:
 
     @classmethod
     def new(cls, dbinput):
-        if dbinput is None: return None
+        if dbinput is None:
+            return None
         return cls(dbinput)
-    
+
     @classmethod
     def register(cls, ID: int, name: str, desc: str, nationality: str, ownerID: int, defaultCash: int):
         return cls((ID, name, desc, nationality, ownerID, None, None, None, None, defaultCash, 0, 0, None, None, None, None, True))
-    
+
+    @classmethod
+    def randomTeam(cls, teamID):
+
+        teamName = f"{random.choice(possibleTeamStarts)} {random.choice(possibleTeamEnds)}"
+        return cls((teamID, teamName, "Desc", "Nation", 0, None, None, None, None, 100000, 0, 0, None, None, None, None, True))
+
     def toTuple(self) -> tuple:
-        
+
         return (
             self.ID,
             self.name,
@@ -52,3 +60,36 @@ class Team:
             self.secondarySponsor3,
             self.isActive
         )
+
+
+possibleTeamStarts = [
+    "Apex",
+    "Performance",
+    "MacAllister",
+    "Adrian",
+    "Flawless",
+    "Garage 22",
+    "ABC",
+    "Nova",
+    "Stellar",
+    "Alpha",
+    "Sigma",
+    "Gamma",
+    "Super",
+    "JRC",
+    "Pushrod",
+    "Pullrod",
+    "Pointer",
+    "Spaniel"
+]
+possibleTeamEnds = [
+    "Racing Team",
+    "Racing",
+    "Performance",
+    "F1",
+    "F1 Team",
+    "Motorsport",
+    "Motorsports",
+    "Competition",
+    "Racing Organisation"
+]
