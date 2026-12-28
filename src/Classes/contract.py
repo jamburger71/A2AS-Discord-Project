@@ -1,7 +1,7 @@
 class Contract:
 
     def __init__(self, dbinput):
-        
+
         self.ID: int = dbinput[0]
         self.driverID: int = dbinput[1]
         self.teamID: int = dbinput[2]
@@ -21,10 +21,10 @@ class Contract:
             self.remaining,
             self.active
         )
-    
+
     @classmethod
     def new(cls, dbinput):
-        
+
         if dbinput is None:
             return None
         return cls(dbinput)
