@@ -1,16 +1,13 @@
-import logging
 import sqlite3
-import yaml
-import os
 from contextlib import closing
 
 from Classes.team import Team
-from Classes.driver import Driver
 
 TABLENAME = "TeamData"
 ID = "ID"
 NAME = "Name"
 DESCRIPTION = "Description"
+NATIONALITY = "Nationality"
 OWNERID = "OwnerID"
 ENGINE = "Engine"
 CAR = "Car"
@@ -25,6 +22,7 @@ SECONDARYSPONSOR2 = "SecondarySponsor2"
 SECONDARYSPONSOR3 = "SecondarySponsor3"
 ISACTIVE = "IsActive"
 
+
 class TeamManager:
 
     def __init__(self, databaseConnection):
@@ -37,6 +35,7 @@ class TeamManager:
                 {ID} INT PRIMARY KEY,
                 {NAME} SMALLTEXT,
                 {DESCRIPTION} TEXT,
+                {NATIONALITY} TEXT,
                 {OWNERID} TEXT,
                 {ENGINE} SMALLTEXT,
                 {CAR} SMALLTEXT,
@@ -75,15 +74,15 @@ class TeamManager:
             params = (driverID, driverID)
             cursor.execute(query, params)
             return Team.new(cursor.fetchone())
-    
+
     def getTeams(self) -> list[Team]:
-        
+
         with closing(self.databaseConnection.cursor()) as cursor:
             cursor.execute(f"SELECT * FROM {TABLENAME}")
             return [Team.new(team) for team in cursor.fetchall()]
-    
+
     def updateTeam(self, team: Team) -> None:
-    
+
         with closing(self.databaseConnection.cursor()) as cursor:
             query = f"""
                 UPDATE {TABLENAME}
@@ -91,6 +90,7 @@ class TeamManager:
                 {ID},
                 {NAME},
                 {DESCRIPTION},
+                {NATIONALITY},
                 {OWNERID},
                 {ENGINE},
                 {CAR},
@@ -104,7 +104,7 @@ class TeamManager:
                 {SECONDARYSPONSOR2},
                 {SECONDARYSPONSOR3},
                 {ISACTIVE}
-                ) = (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) = (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 WHERE {ID} = ?
             """
             params = team.toTuple() + (team.ID, )
@@ -114,7 +114,7 @@ class TeamManager:
     def insertTeam(self, team: Team):
 
         with closing(self.databaseConnection.cursor()) as cursor:
-            query = f"INSERT INTO {TABLENAME} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            query = f"INSERT INTO {TABLENAME} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             params = team.toTuple()
             cursor.execute(query, params)
             self.databaseConnection.commit()
